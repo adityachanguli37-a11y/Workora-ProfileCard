@@ -186,8 +186,9 @@ Follow these steps to deploy live on [Render](https://render.com/):
 
 ## 📝 Submission Links
 
-* **GitHub Repository**: `[PASTE_GITHUB_URL_HERE]`
+* **GitHub Repository**: [https://github.com/adityachanguli37-a11y/Workora-ProfileCard.git](https://github.com/adityachanguli37-a11y/Workora-ProfileCard.git)
 * **Live Demo**: `[PASTE_LIVE_DEMO_URL_HERE]`
+
 
 ---
 
