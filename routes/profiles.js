@@ -241,13 +241,13 @@ router.post('/profiles', async (req, res, next) => {
     let savedProfile;
     let dbWarning = null;
 
-    if (isDbConnected()) {
-      // Save to MongoDB
+    if (process.env.MONGODB_URI) {
+      // Save to MongoDB Atlas
       const newProfile = new Profile(profileData);
       savedProfile = await newProfile.save();
     } else {
-      // MongoDB is not configured or offline - fallback to temporary in-memory preview
-      dbWarning = 'MongoDB is not connected. This profile is rendered as a preview. Configure MONGODB_URI in your .env file to persist profiles permanently.';
+      // MongoDB is not configured - fallback to temporary session memory
+      dbWarning = 'MONGODB_URI environment variable is not set on the server. Configure MONGODB_URI in Render Environment settings to enable permanent database storage.';
       savedProfile = {
         _id: 'temp-' + Date.now(),
         ...profileData,
@@ -277,10 +277,10 @@ router.get('/profiles', async (req, res, next) => {
     let profilesList = [];
     let dbWarning = null;
 
-    if (isDbConnected()) {
+    if (process.env.MONGODB_URI) {
       profilesList = await Profile.find().sort({ createdAt: -1 }).exec();
     } else {
-      dbWarning = 'MongoDB connection is not established. Displaying temporary session profiles. Configure MONGODB_URI in .env to enable permanent database storage.';
+      dbWarning = 'MONGODB_URI environment variable is not set on the server. Configure MONGODB_URI in Render Environment settings to enable permanent database storage.';
       profilesList = inMemoryProfiles;
     }
 
@@ -305,14 +305,15 @@ router.get('/profiles/:id', async (req, res, next) => {
     let profile = null;
     let dbWarning = null;
 
-    if (isDbConnected()) {
+    if (process.env.MONGODB_URI) {
       if (mongoose.Types.ObjectId.isValid(id)) {
         profile = await Profile.findById(id).exec();
       }
     } else {
-      dbWarning = 'MongoDB is offline. Searching temporary session storage.';
+      dbWarning = 'MONGODB_URI environment variable is not set on the server. Searching session storage.';
       profile = inMemoryProfiles.find(p => p._id.toString() === id);
     }
+
 
     if (!profile) {
       return res.status(404).render('profile', {
