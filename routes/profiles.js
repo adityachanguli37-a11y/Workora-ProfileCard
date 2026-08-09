@@ -118,8 +118,9 @@ function isValidHttpUrl(string) {
 
 // Check database connection state
 function isDbConnected() {
-  return mongoose.connection.readyState === 1;
+  return mongoose.connection.readyState === 1 || (Boolean(process.env.MONGODB_URI) && mongoose.connection.readyState !== 0);
 }
+
 
 // Export helper functions for testing
 router.helpers = {
