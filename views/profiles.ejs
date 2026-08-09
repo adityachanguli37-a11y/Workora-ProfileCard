@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Profiles | Workora Internship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-text">Workora Profile Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Create Card</a>
+        <a href="/profiles" class="nav-link active">Explore Profiles</a>
+        <a href="/health" class="nav-link badge-link">API Status</a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <% if (locals.dbWarning) { %>
+        <div class="alert alert-warning">
+          <div class="alert-icon">ℹ️</div>
+          <div class="alert-content"><%= dbWarning %></div>
+        </div>
+      <% } %>
+
+      <% if (locals.successMessage) { %>
+        <div class="alert alert-success">
+          <div class="alert-icon">✅</div>
+          <div class="alert-content"><%= successMessage %></div>
+        </div>
+      <% } %>
+
+      <header class="page-header">
+        <div class="header-flex">
+          <div>
+            <h1 class="page-title">Profile Gallery</h1>
+            <p class="page-subtitle">Browse dynamically rendered user profile cards stored in MongoDB.</p>
+          </div>
+          <a href="/" class="btn btn-primary header-action">
+            <span class="btn-icon">➕</span> Create Profile
+          </a>
+        </div>
+      </header>
+
+      <% if (!profiles || profiles.length === 0) { %>
+        <!-- Empty State -->
+        <div class="empty-state">
+          <div class="empty-icon">🎴</div>
+          <h2>No Profiles Created Yet</h2>
+          <p>Be the first to generate a profile card! Fill out the quick form to see your processed card instantly.</p>
+          <div class="empty-actions">
+            <a href="/" class="btn btn-primary">Create Your Profile Card</a>
+          </div>
+        </div>
+      <% } else { %>
+        
+        <!-- Profiles Grid -->
+        <div class="profiles-grid">
+          <% profiles.forEach(function(profile) { %>
+            <article class="profile-card profile-card-grid-item">
+              
+              <div class="grid-card-top">
+                <div class="avatar-circle avatar-small" style="background: <%= profile.avatarBg || 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' %>;">
+                  <span class="avatar-initials"><%= profile.avatar %></span>
+                </div>
+                <div class="grid-card-identity">
+                  <h2 class="profile-name-small"><%= profile.name %></h2>
+                  <span class="meta-date-small">
+                    <%= new Date(profile.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                  </span>
+                </div>
+              </div>
+
+              <p class="profile-bio-small">
+                <%= profile.bio.length > 110 ? profile.bio.substring(0, 110) + '...' : profile.bio %>
+              </p>
+
+              <div class="skills-tags-container grid-skills">
+                <% if (profile.skills && profile.skills.length > 0) { %>
+                  <% profile.skills.slice(0, 4).forEach(function(skill) { %>
+                    <span class="skill-pill skill-pill-small"><%= skill %></span>
+                  <% }); %>
+                  <% if (profile.skills.length > 4) { %>
+                    <span class="skill-pill skill-pill-more">+<%= profile.skills.length - 4 %> more</span>
+                  <% } %>
+                <% } %>
+              </div>
+
+              <div class="grid-card-footer">
+                <div class="grid-social-icons">
+                  <% if (profile.socialLinks && profile.socialLinks.github) { %>
+                    <a href="<%= profile.socialLinks.github %>" target="_blank" rel="noopener" title="GitHub" class="social-icon-link">🐙</a>
+                  <% } %>
+                  <% if (profile.socialLinks && profile.socialLinks.linkedin) { %>
+                    <a href="<%= profile.socialLinks.linkedin %>" target="_blank" rel="noopener" title="LinkedIn" class="social-icon-link">💼</a>
+                  <% } %>
+                  <% if (profile.socialLinks && profile.socialLinks.portfolio) { %>
+                    <a href="<%= profile.socialLinks.portfolio %>" target="_blank" rel="noopener" title="Portfolio" class="social-icon-link">🌐</a>
+                  <% } %>
+                </div>
+                <div class="grid-card-actions">
+                  <a href="/profiles/<%= profile._id %>" class="btn btn-sm btn-outline">View Card →</a>
+                  <form action="/profiles/<%= profile._id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('Delete this profile card?');">
+                    <button type="submit" class="btn btn-sm btn-danger-icon" title="Delete Profile Card">🗑️</button>
+                  </form>
+                </div>
+              </div>
+
+            </article>
+          <% }); %>
+        </div>
+
+
+      <% } %>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built for the <strong>Workora Full-Stack Development Internship Task</strong></p>
+      <p class="footer-sub">Node.js • Express • EJS Server-Side Rendering • MongoDB Atlas</p>
+    </footer>
+
+  </div>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>

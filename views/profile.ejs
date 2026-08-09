@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || "Profile Card | Workora Internship" %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-text">Workora Profile Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Create Card</a>
+        <a href="/profiles" class="nav-link">Explore Profiles</a>
+        <a href="/health" class="nav-link badge-link">API Status</a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <% if (locals.dbWarning) { %>
+        <div class="alert alert-warning">
+          <div class="alert-icon">ℹ️</div>
+          <div class="alert-content"><%= dbWarning %></div>
+        </div>
+      <% } %>
+
+      <% if (!profile) { %>
+        <!-- 404 / Not Found State -->
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h2>Profile Not Found</h2>
+          <p><%= locals.error || "The profile card you are looking for does not exist or has been removed." %></p>
+          <div class="empty-actions">
+            <a href="/" class="btn btn-primary">Create Profile</a>
+            <a href="/profiles" class="btn btn-secondary">View All Profiles</a>
+          </div>
+        </div>
+      <% } else { %>
+        
+        <!-- Success Banner for newly created profile -->
+        <% if (locals.isNew) { %>
+          <div class="alert alert-success" id="successBanner">
+            <div class="alert-icon">🎉</div>
+            <div class="alert-content">
+              <strong>Success!</strong> Your profile card has been dynamically processed, generated, and saved.
+            </div>
+          </div>
+        <% } %>
+
+        <div class="profile-card-wrapper">
+          
+          <!-- Dynamic EJS Profile Card -->
+          <article class="profile-card profile-card-large">
+            
+            <!-- Card Header / Avatar -->
+            <div class="card-header">
+              <div class="avatar-circle" style="background: <%= profile.avatarBg || 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' %>;">
+                <span class="avatar-initials"><%= profile.avatar %></span>
+              </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div class="card-body">
+              <h1 class="profile-name"><%= profile.name %></h1>
+              <p class="profile-bio"><%= profile.bio %></p>
+              
+              <!-- Skills Section -->
+              <div class="skills-section">
+                <h3 class="skills-heading">Skills & Expertise</h3>
+                <div class="skills-tags-container">
+                  <% if (profile.skills && profile.skills.length > 0) { %>
+                    <% profile.skills.forEach(function(skill) { %>
+                      <span class="skill-pill"><%= skill %></span>
+                    <% }); %>
+                  <% } else { %>
+                    <span class="skill-pill">General</span>
+                  <% } %>
+                </div>
+              </div>
+
+              <!-- Social Links -->
+              <% if (profile.socialLinks && (profile.socialLinks.github || profile.socialLinks.linkedin || profile.socialLinks.portfolio)) { %>
+                <div class="social-section">
+                  <h3 class="social-heading">Connect</h3>
+                  <div class="social-links-grid">
+                    <% if (profile.socialLinks.github) { %>
+                      <a href="<%= profile.socialLinks.github %>" target="_blank" rel="noopener noreferrer" class="social-btn social-github">
+                        <span class="social-btn-icon">🐙</span> GitHub
+                      </a>
+                    <% } %>
+                    <% if (profile.socialLinks.linkedin) { %>
+                      <a href="<%= profile.socialLinks.linkedin %>" target="_blank" rel="noopener noreferrer" class="social-btn social-linkedin">
+                        <span class="social-btn-icon">💼</span> LinkedIn
+                      </a>
+                    <% } %>
+                    <% if (profile.socialLinks.portfolio) { %>
+                      <a href="<%= profile.socialLinks.portfolio %>" target="_blank" rel="noopener noreferrer" class="social-btn social-portfolio">
+                        <span class="social-btn-icon">🌐</span> Portfolio
+                      </a>
+                    <% } %>
+                  </div>
+                </div>
+              <% } %>
+
+            </div>
+
+            <!-- Card Footer Metadata -->
+            <div class="card-footer">
+              <span class="meta-date">
+                🕒 Created <%= new Date(profile.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+              </span>
+              <span class="meta-badge">Processed Server-Side</span>
+            </div>
+
+          </article>
+
+          <!-- Back Actions Navigation -->
+          <div class="card-actions-bar">
+            <a href="/" class="btn btn-primary">
+              <span class="btn-icon">➕</span> Create Another Profile
+            </a>
+            <a href="/profiles" class="btn btn-secondary">
+              <span class="btn-icon">👥</span> View All Profiles
+            </a>
+            <form action="/profiles/<%= profile._id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this profile card? This action cannot be undone.');">
+              <button type="submit" class="btn btn-danger">
+                <span class="btn-icon">🗑️</span> Delete Card
+              </button>
+            </form>
+          </div>
+
+
+        </div>
+
+      <% } %>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built for the <strong>Workora Full-Stack Development Internship Task</strong></p>
+      <p class="footer-sub">Node.js • Express • EJS Server-Side Rendering • MongoDB Atlas</p>
+    </footer>
+
+  </div>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>

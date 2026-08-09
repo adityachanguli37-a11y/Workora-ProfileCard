@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile Card Generator | Workora Internship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-text">Workora Profile Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link active">Create Card</a>
+        <a href="/profiles" class="nav-link">Explore Profiles</a>
+        <a href="/health" class="nav-link badge-link">API Status</a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Database Warning Notice (If MONGODB_URI is unconfigured) -->
+      <% if (dbStatus === 'unconfigured') { %>
+        <div class="alert alert-warning" id="dbWarningNotice">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-content">
+            <strong>Database Notice:</strong> <code>MONGODB_URI</code> environment variable is not configured.
+            Profiles will be processed and rendered live in preview mode. Configure MongoDB Atlas in <code>.env</code> for permanent persistence.
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Header Banner -->
+      <header class="page-header">
+        <span class="pill-tag">Workora Full-Stack Internship Project</span>
+        <h1 class="page-title">User Profile Card Generator</h1>
+        <p class="page-subtitle">Enter your professional details below. Our Node.js server will process your input, generate your custom initials avatar, and render a dynamic profile card.</p>
+      </header>
+
+      <!-- Profile Form Card -->
+      <section class="form-section">
+        
+        <!-- Error Messages Container -->
+        <% if (errors && errors.length > 0) { %>
+          <div class="alert alert-danger" role="alert" id="errorAlertBox">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-content">
+              <strong>Validation Errors:</strong>
+              <ul class="error-list">
+                <% errors.forEach(function(err) { %>
+                  <li><%= err %></li>
+                <% }); %>
+              </ul>
+            </div>
+          </div>
+        <% } %>
+
+        <form action="/profiles" method="POST" class="profile-form" id="profileForm">
+          
+          <div class="form-grid">
+            <!-- Name Input -->
+            <div class="form-group full-width">
+              <label for="name" class="form-label">
+                Full Name <span class="required">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                class="form-input" 
+                placeholder="e.g. Aditya C S or John Doe" 
+                value="<%= formData.name %>"
+                required
+                minlength="2"
+                autocomplete="name"
+              >
+              <span class="form-hint">Server will automatically capitalize and format your name (e.g., <code>aditya c s</code> → <code>Aditya C S</code>)</span>
+            </div>
+
+            <!-- Bio Input -->
+            <div class="form-group full-width">
+              <label for="bio" class="form-label">
+                Professional Bio <span class="required">*</span>
+              </label>
+              <textarea 
+                id="bio" 
+                name="bio" 
+                class="form-textarea" 
+                rows="4" 
+                placeholder="Share a brief summary of your background, experience, and passion..."
+                required
+                minlength="10"
+              ><%= formData.bio %></textarea>
+              <span class="form-hint">Describe your background in 1-3 sentences.</span>
+            </div>
+
+            <!-- Skills Input -->
+            <div class="form-group full-width">
+              <label for="skills" class="form-label">
+                Skills <span class="required">*</span> <small>(Comma separated)</small>
+              </label>
+              <input 
+                type="text" 
+                id="skills" 
+                name="skills" 
+                class="form-input" 
+                placeholder="JavaScript, Node.js, MongoDB, HTML, CSS" 
+                value="<%= formData.skills %>"
+                required
+              >
+              <span class="form-hint">Separate skills with commas. The server will trim whitespace, remove duplicates, and filter empty tags automatically.</span>
+            </div>
+
+            <!-- Live Skills Preview (Vanilla JS Enhancement) -->
+            <div class="form-group full-width" id="skillsPreviewContainer" style="display: none;">
+              <label class="form-label">Live Skill Tags Preview:</label>
+              <div class="skills-tags-container" id="skillsPreviewList"></div>
+            </div>
+
+            <!-- Social Links Section -->
+            <div class="form-section-divider">
+              <span class="divider-text">Social & Portfolio Links (Optional)</span>
+            </div>
+
+            <!-- GitHub URL -->
+            <div class="form-group">
+              <label for="github" class="form-label">
+                <span class="social-icon">🐙</span> GitHub URL
+              </label>
+              <input 
+                type="url" 
+                id="github" 
+                name="github" 
+                class="form-input" 
+                placeholder="https://github.com/yourusername" 
+                value="<%= formData.github %>"
+              >
+            </div>
+
+            <!-- LinkedIn URL -->
+            <div class="form-group">
+              <label for="linkedin" class="form-label">
+                <span class="social-icon">💼</span> LinkedIn URL
+              </label>
+              <input 
+                type="url" 
+                id="linkedin" 
+                name="linkedin" 
+                class="form-input" 
+                placeholder="https://linkedin.com/in/yourusername" 
+                value="<%= formData.linkedin %>"
+              >
+            </div>
+
+            <!-- Portfolio URL -->
+            <div class="form-group full-width">
+              <label for="portfolio" class="form-label">
+                <span class="social-icon">🌐</span> Portfolio / Website URL
+              </label>
+              <input 
+                type="url" 
+                id="portfolio" 
+                name="portfolio" 
+                class="form-input" 
+                placeholder="https://yourportfolio.com" 
+                value="<%= formData.portfolio %>"
+              >
+            </div>
+
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span class="btn-icon">🚀</span> Generate Profile Card
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built for the <strong>Workora Full-Stack Development Internship Task</strong></p>
+      <p class="footer-sub">Node.js • Express • EJS Server-Side Rendering • MongoDB Atlas</p>
+    </footer>
+
+  </div>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>
